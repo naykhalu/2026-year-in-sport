@@ -200,6 +200,7 @@ function renderList(title, list) {
     drawThumb(d.querySelector('canvas'), a.route);
   });
   const sec=document.getElementById('listSection');
+  savedScroll[curView()]=window.scrollY;
   document.getElementById('mainView').style.display='none';
   document.getElementById('modal').style.display='none';
   sec.style.display='block';
@@ -209,6 +210,7 @@ function renderList(title, list) {
   window.scrollTo(0,0);
 }
 function showPoster() {
+  savedScroll[curView()]=window.scrollY;
   document.getElementById('mainView').style.display='none';
   document.getElementById('listSection').style.display='none';
   document.getElementById('modal').style.display='none';
@@ -236,7 +238,7 @@ function showPoster() {
   pv.style.display='block'; window.scrollTo(0,0);
 }
 function hidePoster() { document.getElementById('posterView').style.display='none';
-  document.getElementById('mainView').style.display='block'; window.scrollTo(0,0); }
+  document.getElementById('mainView').style.display='block'; window.scrollTo(0,savedScroll.main); }
 function showAll() { renderList('All Runs — 2026', DATA.acts); }
 function showWeek() { renderList('Biggest week — 2026-08-17 to 2026-08-23',
   DATA.acts.filter(a=>a.date>='2026-08-17' && a.date<='2026-08-23')); }
@@ -244,7 +246,7 @@ function showMinKm(min) { renderList(min>=21.1 ? 'Half-marathon-distance runs (2
   DATA.acts.filter(a=>a.km>=min)); }
 function showMonth(key, label) { renderList(label, DATA.acts.filter(a=>a.date.startsWith(key))); }
 function hideList() { document.getElementById('listSection').style.display='none';
-  document.getElementById('mainView').style.display='block'; window.scrollTo(0,0); }
+  document.getElementById('mainView').style.display='block'; window.scrollTo(0,savedScroll.main); }
 
 let cur=null, prog=0, playing=false, anim=null, map=null, marker=null, trail=null, trailCase=null, useLeaflet=false;
 function project(route, W, H, zoom, focus) {
@@ -294,9 +296,11 @@ function routeColors(route) {
   const lo=sp[Math.floor(sp.length*0.1)]||0, hi=sp[Math.floor(sp.length*0.9)]||1;
   return route.map(p=>speedColor(hi>lo? ((p[2]||0)-lo)/(hi-lo) : 0.5));
 }
-let prevView='main';
+let prevView='main'; const savedScroll={main:0,list:0,poster:0};
+function curView() { return document.getElementById('posterView').style.display==='block' ? 'poster' : (document.getElementById('listSection').style.display==='block' ? 'list' : 'main'); }
 function openActivity(id) {
   cur=byId[id]; prog=0; playing=false;
+  savedScroll[curView()]=window.scrollY;
   prevView = document.getElementById('posterView').style.display==='block' ? 'poster' : (document.getElementById('listSection').style.display==='block' ? 'list' : 'main');
   document.getElementById('mainView').style.display='none';
   document.getElementById('listSection').style.display='none';
@@ -342,7 +346,7 @@ function closeModal() { stopAnim(); document.getElementById('modal').style.displ
   if (prevView==='poster') document.getElementById('posterView').style.display='block';
   else if (prevView==='list') document.getElementById('listSection').style.display='block';
   else document.getElementById('mainView').style.display='block';
-  window.scrollTo(0,0); }
+  window.scrollTo(0,savedScroll[prevView]||0); }
 function stopAnim() { playing=false; if (anim) { clearInterval(anim); anim=null; } }
 function seekTo(frac) {
   if (!cur || !cur.route || cur.route.length<2) return;
