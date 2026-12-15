@@ -126,12 +126,12 @@
 
   <h2>Highlights</h2>
   <div class="hl">
-    <div class="card"><div class="num">21.44 km</div><div class="lab">Longest run — 2026-05-30</div></div>
-    <div class="card"><div class="num">5:40 /km</div><div class="lab">Fastest run over 5 km — 10.07 km on 2026-01-26</div></div>
-    <div class="card"><div class="num">49.6 km</div><div class="lab">Biggest week — week of 2026-08-17</div></div>
-    <div class="card"><div class="num">209.9 km</div><div class="lab">Biggest month — Jan 2026 (23 runs)</div></div>
-    <div class="card"><div class="num">29</div><div class="lab">runs of 10 km or more</div></div>
-    <div class="card"><div class="num">3</div><div class="lab">half-marathon-distance runs (21.1 km+)</div></div>
+    <div class="card clickable" onclick="openActivity(23062089626)"><div class="num">21.44 km</div><div class="lab">Longest run — 2026-05-30</div><div class="hint">Tap to view →</div></div>
+    <div class="card clickable" onclick="openActivity(21665693986)"><div class="num">5:40 /km</div><div class="lab">Fastest run over 5 km — 10.07 km on 2026-01-26</div><div class="hint">Tap to view →</div></div>
+    <div class="card clickable" onclick="showWeek()"><div class="num">49.6 km</div><div class="lab">Biggest week — week of 2026-08-17</div></div>
+    <div class="card clickable" onclick="showMonth('2026-01','Jan 2026')"><div class="num">209.9 km</div><div class="lab">Biggest month — Jan 2026 (23 runs)</div></div>
+    <div class="card clickable" onclick="showMinKm(10)"><div class="num">29</div><div class="lab">runs of 10 km or more</div></div>
+    <div class="card clickable" onclick="showMinKm(21.1)"><div class="num">3</div><div class="lab">half-marathon-distance runs (21.1 km+)</div></div>
   </div>
 
   <div class="foot">December through Dec 15, 2026. Includes road, track, and treadmill runs recorded on Garmin.
@@ -196,6 +196,10 @@ function renderList(title, list) {
   sec.scrollIntoView({behavior:'smooth'});
 }
 function showAll() { renderList('All Runs — 2026', DATA.acts); }
+function showWeek() { renderList('Biggest week — 2026-08-17 to 2026-08-23',
+  DATA.acts.filter(a=>a.date>='2026-08-17' && a.date<='2026-08-23')); }
+function showMinKm(min) { renderList(min>=21.1 ? 'Half-marathon-distance runs (21.1 km+)' : 'Runs of 10 km or more',
+  DATA.acts.filter(a=>a.km>=min)); }
 function showMonth(key, label) { renderList(label, DATA.acts.filter(a=>a.date.startsWith(key))); }
 function hideList() { document.getElementById('listSection').style.display='none'; }
 
