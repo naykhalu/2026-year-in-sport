@@ -63,7 +63,7 @@
   .v-date { color:#E8EEF7; } .v-dist { color:#2DD4BF; } .v-dur { color:#C9A86A; }
   .v-pace { color:#7DD3FC; } .v-elev { color:#A3E635; } .v-hr { color:#FB7185; } .v-cal { color:#FBBF24; }
   @media (max-width:640px) { .modal-meta { grid-template-columns:1fr; } }
-  .controls { display:flex; gap:12px; align-items:center; }
+  .controls { display:flex; gap:12px; align-items:center; position:sticky; bottom:0; background:#0D1526; padding:14px 0 4px; }
   .play-btn { background:#C9A86A; color:#fff; border:none; border-radius:12px; padding:12px 26px; font-size:16px; font-weight:700; cursor:pointer; }
   .prog { flex:1; height:8px; background:#22304D; border-radius:4px; overflow:hidden; }
   .prog-fill { height:100%; width:0%; background:#FFFFFF; border-radius:4px; }
@@ -282,6 +282,7 @@ function openActivity(id) {
     marker=L.circleMarker([cur.route[0][0],cur.route[0][1]],{radius:8,color:'#fff',weight:2,fillColor:'#1a73e8',fillOpacity:1}).addTo(map);
     setTimeout(()=>{ map.invalidateSize(); },60);
   } else requestAnimationFrame(drawScene);
+  setTimeout(()=>{ if (cur && cur.route && cur.route.length>1 && !playing) togglePlay(); }, 700);
 }
 function closeModal() { stopAnim(); document.getElementById('modal').style.display='none'; }
 function stopAnim() { playing=false; if (anim) { clearInterval(anim); anim=null; } }
