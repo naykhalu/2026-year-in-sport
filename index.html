@@ -50,13 +50,19 @@
   #map { width:100%; height:56vh; background:#0D1526; }
   #mapCanvas { width:100%; height:56vh; display:block; background:#0D1526; }
   .modal-body { padding:20px 24px 24px; }
-  .modal-title { font-size:22px; font-weight:800; }
-  .modal-meta { color:#9FB0C9; font-size:14px; margin:6px 0 16px; line-height:1.6; }
+  .modal-title { font-size:24px; font-weight:800; color:#FFFFFF; letter-spacing:.2px; }
+  .modal-meta { margin:14px 0 18px; display:grid; grid-template-columns:1fr 1fr; gap:8px 28px; }
+  .stat-row { display:flex; justify-content:space-between; align-items:baseline; border-bottom:1px solid #1E2C47; padding:6px 0; }
+  .stat-lab { color:#7E8FAD; font-size:12px; font-weight:700; letter-spacing:1.2px; text-transform:uppercase; }
+  .stat-val { font-size:16px; font-weight:700; font-variant-numeric:tabular-nums; }
+  .v-date { color:#E8EEF7; } .v-dist { color:#2DD4BF; } .v-dur { color:#C9A86A; }
+  .v-pace { color:#7DD3FC; } .v-elev { color:#A3E635; } .v-hr { color:#FB7185; } .v-cal { color:#FBBF24; }
+  @media (max-width:640px) { .modal-meta { grid-template-columns:1fr; } }
   .controls { display:flex; gap:12px; align-items:center; }
   .play-btn { background:#C9A86A; color:#fff; border:none; border-radius:12px; padding:12px 26px; font-size:16px; font-weight:700; cursor:pointer; }
   .prog { flex:1; height:8px; background:#22304D; border-radius:4px; overflow:hidden; }
-  .prog-fill { height:100%; width:0%; background:#C9A86A; }
-  .live { font-variant-numeric:tabular-nums; font-weight:700; min-width:130px; text-align:right; }
+  .prog-fill { height:100%; width:0%; background:#FFFFFF; border-radius:4px; }
+  .live { font-variant-numeric:tabular-nums; font-weight:800; min-width:130px; text-align:right; color:#2DD4BF; font-size:16px; }
   @media (max-width:640px) {
     .wrap { padding:28px 14px 48px; }
     h1 { font-size:36px; }
@@ -185,7 +191,7 @@ function showAll() { renderList('All Runs — 2026', DATA.acts); }
 function showMonth(key, label) { renderList(label, DATA.acts.filter(a=>a.date.startsWith(key))); }
 function hideList() { document.getElementById('listSection').style.display='none'; }
 
-let cur=null, prog=0, playing=false, anim=null, map=null, marker=null, trail=null, useLeaflet=false;
+let cur=null, prog=0, playing=false, anim=null, map=null, marker=null, trail=null, trailCase=null, useLeaflet=false;
 function project(route, W, H, zoom, focus) {
   const lats=route.map(p=>p[0]), lons=route.map(p=>p[1]);
   const minLa=Math.min(...lats), maxLa=Math.max(...lats), minLo=Math.min(...lons), maxLo=Math.max(...lons);
@@ -226,9 +232,15 @@ function openActivity(id) {
   cur=byId[id]; prog=0; playing=false;
   document.getElementById('modal').style.display='block';
   document.getElementById('mTitle').textContent=cur.name;
+  const row=(lab,val,cls)=>'<div class="stat-row"><span class="stat-lab">'+lab+'</span><span class="stat-val '+cls+'">'+val+'</span></div>';
   document.getElementById('mMeta').innerHTML =
-    fmtDate(cur.date)+' · '+cur.km.toFixed(2)+' km · '+fmtDur(cur.dur)+' · '+fmtPace(cur.pace)
-    +' · ↑ '+cur.elev+' m'+(cur.hr?' · ♥ '+cur.hr+' bpm':'')+' · '+cur.cal+' kcal';
+    row('Date', fmtDate(cur.date), 'v-date')
+    + row('Distance', cur.km.toFixed(2)+' km', 'v-dist')
+    + row('Duration', fmtDur(cur.dur), 'v-dur')
+    + row('Pace', fmtPace(cur.pace), 'v-pace')
+    + row('Elevation', '↑ '+cur.elev+' m', 'v-elev')
+    + row('Heart Rate', cur.hr? '♥ '+cur.hr+' bpm' : '—', 'v-hr')
+    + row('Calories', cur.cal+' kcal', 'v-cal');
   document.getElementById('playBtn').textContent='▶ Replay';
   document.getElementById('progFill').style.width='0%';
   document.getElementById('liveStats').textContent='0.0 km';
@@ -240,8 +252,8 @@ function openActivity(id) {
     if (trail) { map.removeLayer(trail); trail=null; }
     if (marker) { map.removeLayer(marker); marker=null; }
     if (window._full) { map.removeLayer(window._full); }
-    window._full=L.polyline(cur.route,{color:'#C9A86A',weight:3,opacity:.35}).addTo(map);
-    trail=L.polyline([],{color:'#C9A86A',weight:5}).addTo(map);
+    window._fullCase=L.polyline(cur.route,{color:'#1E2C47',weight:6,opacity:.55}).addTo(map); window._full=L.polyline(cur.route,{color:'#FFFFFF',weight:3,opacity:.85}).addTo(map);
+    trailCase=L.polyline([],{color:'#1E2C47',weight:9,opacity:.65}).addTo(map); trail=L.polyline([],{color:'#FFFFFF',weight:5}).addTo(map);
     marker=L.circleMarker(cur.route[0],{radius:8,color:'#fff',weight:2,fillColor:'#C9A86A',fillOpacity:1}).addTo(map);
     setTimeout(()=>{ map.invalidateSize(); map.fitBounds(L.latLngBounds(cur.route),{padding:[30,30]}); },60);
   } else requestAnimationFrame(drawScene);
@@ -260,7 +272,7 @@ function togglePlay() {
     if (prog>=1) { prog=1; playing=false; document.getElementById('playBtn').textContent='↻ Replay again'; }
     if (useLeaflet) {
       const route=cur.route, idx=Math.min(route.length-1, Math.floor(prog*(route.length-1)));
-      trail.setLatLngs(route.slice(0,idx+1)); marker.setLatLng(route[idx]);
+      trailCase.setLatLngs(route.slice(0,idx+1)); trail.setLatLngs(route.slice(0,idx+1)); marker.setLatLng(route[idx]);
       if (!map.getBounds().contains(route[idx])) map.panTo(route[idx]);
     } else drawScene();
     document.getElementById('progFill').style.width=(prog*100)+'%';
