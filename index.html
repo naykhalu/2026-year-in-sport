@@ -267,6 +267,9 @@ function openActivity(id) {
   if (useLeaflet) {
     if (!map) { map=L.map('map'); L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',{attribution:'Esri, HERE, Garmin, © OpenStreetMap contributors',maxZoom:18}).addTo(map); }
     if (window._routeGroup) { map.removeLayer(window._routeGroup); }
+    if (marker) { map.removeLayer(marker); marker=null; }
+    map.invalidateSize();
+    map.fitBounds(L.latLngBounds(cur.route.map(p=>[p[0],p[1]])),{padding:[30,30]});
     const cols=routeColors(cur.route), segs=[];
     segs.push(L.polyline(cur.route.map(p=>[p[0],p[1]]),{color:'#202124',weight:7,opacity:.55}));
     for (let i=1;i<cur.route.length;i++)
@@ -277,7 +280,7 @@ function openActivity(id) {
     segs.push(L.marker([lastP[0],lastP[1]],{icon:pin('pin-end','■')}));
     window._routeGroup=L.layerGroup(segs).addTo(map);
     marker=L.circleMarker([cur.route[0][0],cur.route[0][1]],{radius:8,color:'#fff',weight:2,fillColor:'#1a73e8',fillOpacity:1}).addTo(map);
-    setTimeout(()=>{ map.invalidateSize(); map.fitBounds(L.latLngBounds(cur.route.map(p=>[p[0],p[1]])),{padding:[30,30]}); },60);
+    setTimeout(()=>{ map.invalidateSize(); },60);
   } else requestAnimationFrame(drawScene);
 }
 function closeModal() { stopAnim(); document.getElementById('modal').style.display='none'; }
