@@ -284,15 +284,16 @@ function openActivity(id) {
   } else requestAnimationFrame(drawScene);
 }
 function closeModal() { stopAnim(); document.getElementById('modal').style.display='none'; }
-function stopAnim() { playing=false; if (anim) cancelAnimationFrame(anim); }
+function stopAnim() { playing=false; if (anim) { clearInterval(anim); anim=null; } }
 function togglePlay() {
   if (!cur.route || cur.route.length<2) return;
   if (playing) { stopAnim(); document.getElementById('playBtn').textContent='▶ Resume'; return; }
   if (prog>=1) prog=0;
   playing=true; document.getElementById('playBtn').textContent='⏸ Pause';
   const DURATION=12000; let last=performance.now();
-  function step(now) {
+  function step() {
     if (!playing) return;
+    const now=performance.now();
     prog += (now-last)/DURATION; last=now;
     if (prog>=1) { prog=1; playing=false; document.getElementById('playBtn').textContent='↻ Replay again'; }
     if (useLeaflet) {
@@ -302,9 +303,9 @@ function togglePlay() {
     } else drawScene();
     document.getElementById('progFill').style.width=(prog*100)+'%';
     document.getElementById('liveStats').textContent=(cur.km*prog).toFixed(1)+' / '+cur.km.toFixed(1)+' km · '+fmtPace(cur.pace);
-    if (playing) anim=requestAnimationFrame(step);
+    
   }
-  anim=requestAnimationFrame(step);
+  anim=setInterval(step,50);
 }
 window.addEventListener('resize', ()=>{ if(document.getElementById('modal').style.display==='block') drawScene(); });
 document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeModal(); });
