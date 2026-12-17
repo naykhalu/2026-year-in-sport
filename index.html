@@ -173,7 +173,7 @@
 <div id="onePageView" style="display:none">
   <button class="back-btn" onclick="hideOnePage()">← Back</button>
   <div class="view-tabs"><button class="view-tab" onclick="showAll()">Detail</button><button class="view-tab active">One page</button></div>
-  <div class="op-head"><span>ZAW HTET AUNG</span><span>FIELD REPORT / 2026</span></div>
+  <div style="text-align:right;margin:0 0 12px"><button class="view-tab" id="kmToggle" style="flex:none;padding:8px 16px" onclick="toggleKm()">With km ✓</button></div><div class="op-head"><span>ZAW HTET AUNG</span><span>FIELD REPORT / 2026</span></div>
   <div class="op-legend" id="opLegend"></div>
   <canvas id="shapeCanvas"></canvas>
   <div class="op-title">THE SHAPE OF MY YEAR</div>
@@ -282,16 +282,19 @@ function showOnePage() {
     const cx=(i%cols)*cell, cy=Math.floor(i/cols)*cell, pad=cell*0.14;
     const lats=a.route.map(p=>p[0]), lons=a.route.map(p=>p[1]);
     const minLa=Math.min(...lats),maxLa=Math.max(...lats),minLo=Math.min(...lons),maxLo=Math.max(...lons);
-    const labelH=Math.max(13,cell*0.22); const sc=Math.min((cell-2*pad)/Math.max(maxLo-minLo,1e-6),(cell-labelH-2*pad)/Math.max(maxLa-minLa,1e-6));
+    const labelH=(window.showKm===false)?0:Math.max(13,cell*0.22); const sc=Math.min((cell-2*pad)/Math.max(maxLo-minLo,1e-6),(cell-labelH-2*pad)/Math.max(maxLa-minLa,1e-6));
     const ox=cx+(cell-(maxLo-minLo)*sc)/2, oy=cy+((cell-labelH)-(maxLa-minLa)*sc)/2;
     ctx.strokeStyle=MONTH_COLORS[parseInt(a.date.slice(5,7))-1]; ctx.lineWidth=1.6; ctx.lineJoin='round'; ctx.beginPath();
     a.route.forEach((p,j)=>{ const x=ox+(p[1]-minLo)*sc, y=oy+(maxLa-p[0])*sc; j?ctx.lineTo(x,y):ctx.moveTo(x,y); });
     ctx.stroke();
     ctx.fillStyle='#E8E4DA'; ctx.font='600 '+Math.max(9,cell*0.15)+'px sans-serif'; ctx.textAlign='center';
-    ctx.fillText(a.km.toFixed(1)+' km', cx+cell/2, cy+cell-3);
+    if (window.showKm!==false) ctx.fillText(a.km.toFixed(1)+' km', cx+cell/2, cy+cell-3);
   });
   window.scrollTo(0,0);
 }
+function toggleKm() { window.showKm=(window.showKm===false)?true:false;
+  document.getElementById('kmToggle').textContent=window.showKm?'With km ✓':'With km';
+  showOnePage(); }
 function hideOnePage() { document.getElementById('onePageView').style.display='none';
   document.getElementById('mainView').style.display='block'; window.scrollTo(0,savedScroll.main); }
 function showWeek() { renderList('Biggest week — 2026-08-17 to 2026-08-23',
