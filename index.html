@@ -282,11 +282,13 @@ function showOnePage() {
     const cx=(i%cols)*cell, cy=Math.floor(i/cols)*cell, pad=cell*0.14;
     const lats=a.route.map(p=>p[0]), lons=a.route.map(p=>p[1]);
     const minLa=Math.min(...lats),maxLa=Math.max(...lats),minLo=Math.min(...lons),maxLo=Math.max(...lons);
-    const sc=Math.min((cell-2*pad)/Math.max(maxLo-minLo,1e-6),(cell-2*pad)/Math.max(maxLa-minLa,1e-6));
-    const ox=cx+(cell-(maxLo-minLo)*sc)/2, oy=cy+(cell-(maxLa-minLa)*sc)/2;
+    const labelH=Math.max(13,cell*0.22); const sc=Math.min((cell-2*pad)/Math.max(maxLo-minLo,1e-6),(cell-labelH-2*pad)/Math.max(maxLa-minLa,1e-6));
+    const ox=cx+(cell-(maxLo-minLo)*sc)/2, oy=cy+((cell-labelH)-(maxLa-minLa)*sc)/2;
     ctx.strokeStyle=MONTH_COLORS[parseInt(a.date.slice(5,7))-1]; ctx.lineWidth=1.6; ctx.lineJoin='round'; ctx.beginPath();
     a.route.forEach((p,j)=>{ const x=ox+(p[1]-minLo)*sc, y=oy+(maxLa-p[0])*sc; j?ctx.lineTo(x,y):ctx.moveTo(x,y); });
     ctx.stroke();
+    ctx.fillStyle='#E8E4DA'; ctx.font='600 '+Math.max(9,cell*0.15)+'px sans-serif'; ctx.textAlign='center';
+    ctx.fillText(a.km.toFixed(1)+' km', cx+cell/2, cy+cell-3);
   });
   window.scrollTo(0,0);
 }
